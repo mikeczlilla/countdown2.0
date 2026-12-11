@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iskolai szünetek</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+  <div class="container">
+
+    <header class="topbar">
+      <div class="brand-title">Visszaszámláló</div>
+    </header>
+
+    <section class="hero-card" id="heroCard">
+      <div class="hero-bleed" id="heroBleed"></div>
+      <div class="hero-left">
+        <div class="status-badge" id="heroBadge">AKTUÁLIS</div>
+        <h1 class="hero-title" id="heroTitle">Betöltés...</h1>
+        <div class="hero-dates" id="heroDates"></div>
+      </div>
+      <div class="hero-right">
+        <div class="timer-grid">
+          <div class="digit-box highlight">
+            <span class="digit-value" id="hDays">00</span>
+            <span class="digit-label">nap</span>
+          </div>
+          <span class="colon">:</span>
+          <div class="digit-box">
+            <span class="digit-value" id="hHours">00</span>
+            <span class="digit-label">óra</span>
+          </div>
+          <span class="colon">:</span>
+          <div class="digit-box">
+            <span class="digit-value" id="hMinutes">00</span>
+            <span class="digit-label">perc</span>
+          </div>
+          <span class="colon">:</span>
+          <div class="digit-box">
+            <span class="digit-value" id="hSeconds">00</span>
+            <span class="digit-label">mp</span>
+          </div>
+        </div>
+        <div class="progress-area">
+          <div class="progress-meta">
+            <span id="progressSub"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider">SORON KÖVETKEZŐ SZÜNET</div>
+
+    <section class="next-card" id="nextCard">
+      <div class="next-bleed" id="nextBleed"></div>
+      <div class="next-timer-wrap">
+        <div class="mini-boxes">
+          <div class="mini-box">
+            <strong id="nDays">00</strong>
+            <small>nap</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="nHours">00</strong>
+            <small>óra</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="nMinutes">00</strong>
+            <small>perc</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="nSeconds">00</strong>
+            <small>mp</small>
+          </div>
+        </div>
+      </div>
+      <div class="next-info">
+        <h2 id="nextTitle">—</h2>
+        <p id="nextDates">—</p>
+      </div>
+    </section>
+<br>
+    <section class="later-card" id="laterCard">
+      <div class="later-bleed" id="laterBleed"></div>
+      <div class="later-info">
+        <h2 id="laterTitle">—</h2>
+        <p id="laterDates">—</p>
+      </div>
+      <div class="later-timer-wrap">
+        <div class="mini-boxes">
+          <div class="mini-box">
+            <strong id="lDays">00</strong>
+            <small>nap</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="lHours">00</strong>
+            <small>óra</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="lMinutes">00</strong>
+            <small>perc</small>
+          </div>
+          <span class="mini-colon">:</span>
+          <div class="mini-box">
+            <strong id="lSeconds">00</strong>
+            <small>mp</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="past-grid" id="pastGrid"></section>
+  </div>
+
+  <script>
+    const EVENTS = [
+      {
+        id: "tavaszi-2026",
+        name: "Tavaszi szünet",
+        decor: ["🌷", "🌸", "🌼"],
+        bleedGradient: "linear-gradient(90deg, rgba(22, 138, 86, 0.82) 0%, rgba(101, 163, 13, 0.36) 58%, rgba(101, 163, 13, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(22, 138, 86, 0.82) 0%, rgba(101, 163, 13, 0.36) 58%, rgba(101, 163, 13, 0) 100%)",
+        start: "2026-04-02T00:00:00",
+        end: "2026-04-12T23:59:59",
+        dateLabel: "Április 2. – Április 12."
+      },
+      {
+        id: "nyari-2026",
+        name: "Nyári szünet",
+        decor: ["☀️", "🌴", "🌊"],
+        bleedGradient: "linear-gradient(90deg, rgba(14, 116, 144, 0.78) 0%, rgba(14, 116, 144, 0.36) 58%, rgba(14, 116, 144, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(14, 116, 144, 0.78) 0%, rgba(14, 116, 144, 0.36) 58%, rgba(14, 116, 144, 0) 100%)",
+        start: "2026-06-20T00:00:00",
+        end: "2026-08-31T23:59:59",
+        dateLabel: "Június 20. – Augusztus 31."
+      },
+      {
+        id: "oszi-2026",
+        name: "Őszi szünet",
+        decor: ["🍁", "🍂", "🌰"],
+        bleedGradient: "linear-gradient(90deg, rgba(146, 64, 14, 0.82) 0%, rgba(180, 83, 9, 0.38) 58%, rgba(180, 83, 9, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(146, 64, 14, 0.82) 0%, rgba(180, 83, 9, 0.38) 58%, rgba(180, 83, 9, 0) 100%)",
+        start: "2026-10-23T00:00:00",
+        end: "2026-11-01T23:59:59",
+        dateLabel: "Október 23. – November 1."
+      },
+      {
+        id: "teli-2026",
+        name: "Téli szünet",
+        decor: ["❄️", "⛄", "✨"],
+        bleedGradient: "linear-gradient(90deg, rgba(29, 78, 137, 0.80) 0%, rgba(37, 99, 235, 0.35) 58%, rgba(37, 99, 235, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(29, 78, 137, 0.80) 0%, rgba(37, 99, 235, 0.35) 58%, rgba(37, 99, 235, 0) 100%)",
+        start: "2026-12-19T00:00:00",
+        end: "2027-01-03T23:59:59",
+        dateLabel: "December 19. – Január 3."
+      },
+      {
+        id: "tavaszi-2027",
+        name: "Tavaszi szünet",
+        decor: ["🌷", "🌸", "🌼"],
+        bleedGradient: "linear-gradient(90deg, rgba(22, 138, 86, 0.82) 0%, rgba(101, 163, 13, 0.36) 58%, rgba(101, 163, 13, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(22, 138, 86, 0.82) 0%, rgba(101, 163, 13, 0.36) 58%, rgba(101, 163, 13, 0) 100%)",
+        start: "2027-03-25T00:00:00",
+        end: "2027-04-04T23:59:59",
+        dateLabel: "Március 25. – Április 4."
+      },
+      {
+        id: "13last-2027",
+        name: "13. évfolyam vége",
+        decor: ["🎓", "📜", "🎉"],
+        bleedGradient: "linear-gradient(90deg, rgba(107, 33, 168, 0.78) 0%, rgba(126, 34, 206, 0.35) 58%, rgba(126, 34, 206, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(107, 33, 168, 0.78) 0%, rgba(126, 34, 206, 0.35) 58%, rgba(126, 34, 206, 0) 100%)",
+        start: "2027-04-30T00:00:00",
+        end: "2027-04-30T23:59:59",
+        dateLabel: "Április 30."
+      },
+      {
+        id: "nyari-2027",
+        name: "Nyári szünet",
+        decor: ["☀️", "🌴", "🌊"],
+        bleedGradient: "linear-gradient(90deg, rgba(14, 116, 144, 0.78) 0%, rgba(14, 116, 144, 0.36) 58%, rgba(14, 116, 144, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(14, 116, 144, 0.78) 0%, rgba(14, 116, 144, 0.36) 58%, rgba(14, 116, 144, 0) 100%)",
+        start: "2027-06-19T00:00:00",
+        end: "2027-08-31T23:59:59",
+        dateLabel: "Június 19. – Augusztus 31."
+      },
+      {
+        id: "oszi-2027",
+        name: "Őszi szünet",
+        decor: ["🍁", "🍂", "🌰"],
+        bleedGradient: "linear-gradient(90deg, rgba(146, 64, 14, 0.82) 0%, rgba(180, 83, 9, 0.38) 58%, rgba(180, 83, 9, 0) 100%)",
+        bleedGradientReverse: "linear-gradient(270deg, rgba(146, 64, 14, 0.82) 0%, rgba(180, 83, 9, 0.38) 58%, rgba(180, 83, 9, 0) 100%)",
+        start: "2027-10-23T00:00:00",
+        end: "2027-11-01T23:59:59",
+        dateLabel: "Október 23. – November 1."
+      }
+    ];
+
+    function pad(num) {
+      return String(Math.max(0, Math.floor(num))).padStart(2, "0");
+    }
+
+    function splitDuration(ms) {
+      const safe = Math.max(0, ms);
+      const days = Math.floor(safe / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((safe % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((safe % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((safe % (1000 * 60)) / 1000);
+      return { days, hours, minutes, seconds };
+    }
+
+    function buildDecorHtml(decorList, reverse = false) {
+      return decorList
+        .map((item, idx) => {
+          const horizontal = reverse
+            ? `right:${18 + idx * 14}%`
+            : `left:${18 + idx * 14}%`;
+          const top = idx === 0 ? "10%" : idx === 1 ? "50%" : "24%";
+          const angle = idx * 22 - 15;
+          return `<span class="bleed-emoji" style="${horizontal}; top:${top}; transform:rotate(${angle}deg)">${item}</span>`;
+        })
+        .join("");
+    }
+
+    function renderDashboard() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+
+      const sorted = [...EVENTS]
+        .map(ev => ({
+          ...ev,
+          startDate: new Date(ev.start),
+          endDate: new Date(ev.end)
+        }))
+        .sort((a, b) => a.startDate - b.startDate);
+
+      const pastThisYear = sorted.filter(
+        ev => ev.endDate < now && ev.endDate.getFullYear() === currentYear
+      );
+
+      const activeQueue = sorted.filter(ev => ev.endDate >= now);
+      const primary = activeQueue[0] || null;
+      const secondary = activeQueue[1] || null;
+      const third = activeQueue[2] || null;
+
+      if (primary) {
+        const isOngoing = now >= primary.startDate && now <= primary.endDate;
+        const targetDate = isOngoing ? primary.endDate : primary.startDate;
+        const diff = targetDate - now;
+        const { days, hours, minutes, seconds } = splitDuration(diff);
+
+        const bleedEl = document.getElementById("heroBleed");
+        bleedEl.style.background = primary.bleedGradient;
+        bleedEl.innerHTML = buildDecorHtml(primary.decor, false);
+
+        const badge = document.getElementById("heroBadge");
+        badge.textContent = isOngoing ? "MOST ZAJLIK" : "AKTUÁLIS";
+        badge.classList.toggle("ongoing", isOngoing);
+
+        document.getElementById("heroTitle").textContent = primary.name;
+        document.getElementById("heroDates").textContent = primary.dateLabel;
+
+        document.getElementById("hDays").textContent = pad(days);
+        document.getElementById("hHours").textContent = pad(hours);
+        document.getElementById("hMinutes").textContent = pad(minutes);
+        document.getElementById("hSeconds").textContent = pad(seconds);
+
+        let progressPercent = 0;
+        if (isOngoing) {
+          const total = primary.endDate - primary.startDate;
+          const elapsed = now - primary.startDate;
+          progressPercent = Math.min(100, Math.max(4, (elapsed / total) * 100));
+          document.getElementById("progressLabel").textContent = "A szünet jelenleg tart";
+          document.getElementById("progressSub").textContent = `${Math.round(progressPercent)}%`;
+        } else {
+          const prevEvent = sorted.filter(ev => ev.endDate < primary.startDate).pop();
+          const periodStart = prevEvent
+            ? prevEvent.endDate
+            : new Date(primary.startDate.getTime() - 90 * 24 * 60 * 60 * 1000);
+          const total = primary.startDate - periodStart;
+          const elapsed = now - periodStart;
+          progressPercent = total > 0 ? Math.min(99, Math.max(5, (elapsed / total) * 100)) : 50;
+        }
+
+        document.getElementById("progressFill").style.width = `${progressPercent}%`;
+      }
+
+      const nextCard = document.getElementById("nextCard");
+      if (secondary) {
+        nextCard.style.display = "flex";
+        const diffNext = secondary.startDate - now;
+        const { days, hours, minutes, seconds } = splitDuration(diffNext);
+
+        const nextBleedEl = document.getElementById("nextBleed");
+        nextBleedEl.style.background = secondary.bleedGradientReverse;
+        nextBleedEl.innerHTML = buildDecorHtml(secondary.decor, true);
+
+        document.getElementById("nextTitle").textContent = secondary.name;
+        document.getElementById("nextDates").textContent = secondary.dateLabel;
+        document.getElementById("nDays").textContent = pad(days);
+        document.getElementById("nHours").textContent = pad(hours);
+        document.getElementById("nMinutes").textContent = pad(minutes);
+        document.getElementById("nSeconds").textContent = pad(seconds);
+      } else {
+        nextCard.style.display = "none";
+      }
+
+      const laterCard = document.getElementById("laterCard");
+      if (third) {
+        laterCard.style.display = "flex";
+        const diffLater = third.startDate - now;
+        const { days, hours, minutes, seconds } = splitDuration(diffLater);
+
+        const laterBleedEl = document.getElementById("laterBleed");
+        laterBleedEl.style.background = third.bleedGradient;
+        laterBleedEl.innerHTML = buildDecorHtml(third.decor, false);
+
+        document.getElementById("laterTitle").textContent = third.name;
+        document.getElementById("laterDates").textContent = third.dateLabel;
+        document.getElementById("lDays").textContent = pad(days);
+        document.getElementById("lHours").textContent = pad(hours);
+        document.getElementById("lMinutes").textContent = pad(minutes);
+        document.getElementById("lSeconds").textContent = pad(seconds);
+      } else {
+        laterCard.style.display = "none";
+      }
+
+      const pastGrid = document.getElementById("pastGrid");
+      if (pastThisYear.length === 0) {
+        pastGrid.innerHTML = "";
+      } else {
+        pastGrid.innerHTML = pastThisYear
+          .map(
+            ev => `
+            <article class="past-card">
+              <div class="past-header">
+                <span class="past-label">MÁR LEZAJLOTT (${currentYear})</span>
+                <span class="past-check">✓ Lezajlott</span>
+              </div>
+              <h3>${ev.name}</h3>
+              <p>${ev.dateLabel}</p>
+            </article>
+          `
+          )
+          .join("");
+      }
+    }
+
+    renderDashboard();
+    setInterval(renderDashboard, 1000);
+  </script>
+</body>
+</html>
